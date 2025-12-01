@@ -1,0 +1,3 @@
+# Teaching Assistant System - Dependencies
+# Currently no external dependencies required
+# Python standard library is sufficient for core functionality
