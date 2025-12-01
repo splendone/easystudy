@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf:/etc/nginx/conf.d
+      - ./frontend/dist:/usr/share/nginx/html
+    depends_on:
+      - backend
+    networks:
+      - exam-net
+
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/exam_db
+      - SPRING_REDIS_HOST=redis
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - exam-net
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=root123
+      - MYSQL_DATABASE=exam_db
+      - MYSQL_USER=exam_user
+      - MYSQL_PASSWORD=exam123
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - exam-net
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - exam-net
+
+volumes:
+  mysql-data:
+  redis-data:
+
+networks:
+  exam-net:
+    driver: bridge
